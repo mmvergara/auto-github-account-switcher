@@ -1,4 +1,4 @@
-import browser, { DeclarativeNetRequest } from 'webextension-polyfill'
+import browser, { DeclarativeNetRequest, WebRequest } from 'webextension-polyfill'
 import accountService from '../services/account'
 import { setBadgeText } from '../services/badge'
 import cookie from '../services/cookie'
@@ -168,9 +168,9 @@ function handleMessage(message: RequestMessage) {
 
 function listenMessage() {
   browser.runtime.onMessage.addListener(
-    async (request: RequestMessage, _sender): Promise<Response<unknown>> => {
+    async (request: unknown): Promise<Response<unknown>> => {
       try {
-        const data = await handleMessage(request)
+        const data = await handleMessage(request as RequestMessage)
         return { success: true, data }
       } catch (error: unknown) {
         return { success: false, error: error as Error }
@@ -207,7 +207,7 @@ function interceptRequests() {
     },
     {
       urls: ['https://github.com/*'],
-      types: RESOURCE_TYPES,
+      types: RESOURCE_TYPES as WebRequest.ResourceType[],
     },
     ['blocking', 'requestHeaders'],
   )

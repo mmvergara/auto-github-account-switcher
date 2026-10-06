@@ -1,6 +1,6 @@
-# GitHub Account Switcher Browser Extension
+# GitHub Account Auto Switcher Browser Extension
 
-The GitHub Account Switcher is a user-friendly browser extension for Chrome, Edge, and Firefox designed to help developers effortlessly switch between multiple GitHub accounts without the need to log in and out constantly. It's perfect for developers who manage personal, work, or enterprise accounts, as this extension streamlines your workflow and lets you concentrate on your projects.
+The GitHub Account Auto Switcher is a user-friendly browser extension for Chrome, Edge, and Firefox designed to help developers effortlessly switch between multiple GitHub accounts without the need to log in and out constantly. It's perfect for developers who manage personal, work, or enterprise accounts, as this extension streamlines your workflow and lets you concentrate on your projects.
 
 <table>
 <tr>

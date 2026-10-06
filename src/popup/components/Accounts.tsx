@@ -1,72 +1,31 @@
-import { Close, Login, PersonAdd } from '@mui/icons-material'
-import {
-  Alert,
-  Avatar,
-  Badge,
-  Box,
-  Button,
-  IconButton,
-  List,
-  ListItem,
-  ListItemAvatar,
-  ListItemSecondaryAction,
-  ListItemText,
-  Tooltip,
-  styled,
-} from '@mui/material'
+import { LogIn, UserPlus, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import browser, { Tabs } from 'webextension-polyfill'
 import accountService, { Account } from '../../services/account'
 import cookie from '../../services/cookie'
 import rule from '../../services/rule'
+import { IconButton, Notice, PrimaryButton } from './ui'
 import { isGitHubUrl, isNormalGitHubUrl, removeAccount } from '../../shared'
-
-const StyledBadge = styled(Badge)(({ theme }) => ({
-  '& .MuiBadge-badge': {
-    backgroundColor: '#44b700',
-    color: '#44b700',
-    boxShadow: `0 0 0 2px ${theme.palette.background.paper}`,
-    '&::after': {
-      position: 'absolute',
-      top: 0,
-      left: 0,
-      width: '100%',
-      height: '100%',
-      borderRadius: '50%',
-      animation: 'ripple 1.2s infinite ease-in-out',
-      border: '1px solid currentColor',
-      content: '""',
-    },
-  },
-  '@keyframes ripple': {
-    '0%': {
-      transform: 'scale(.8)',
-      opacity: 1,
-    },
-    '100%': {
-      transform: 'scale(2.4)',
-      opacity: 0,
-    },
-  },
-}))
 
 function GitHubAvatar({ account }: { account: Account }) {
   const { name, active } = account
   const avatarUrl = account.avatarUrl ?? `https://github.com/${name}.png?size=100`
-  const avatar = <Avatar src={avatarUrl} />
 
-  if (active) {
-    return (
-      <StyledBadge
-        overlap="circular"
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-        variant="dot"
-      >
-        {avatar}
-      </StyledBadge>
-    )
-  }
-  return avatar
+  return (
+    <div className="relative shrink-0">
+      <img
+        src={avatarUrl}
+        alt=""
+        className="size-9 rounded-full border border-neutral-200 dark:border-neutral-700"
+      />
+      {active && (
+        <span className="absolute -right-0.5 -bottom-0.5 flex size-3">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-500 opacity-75" />
+          <span className="relative inline-flex size-3 rounded-full border-2 border-white bg-green-500 dark:border-neutral-950" />
+        </span>
+      )}
+    </div>
+  )
 }
 
 async function getCurrentTab(): Promise<Tabs.Tab | undefined> {
@@ -126,54 +85,54 @@ export default function Accounts() {
   }
 
   return (
-    <Box>
-      <Alert severity="info" sx={{ mb: 2 }}>
-        You can manage your logged in accounts here.
-      </Alert>
-      <Box sx={{ mb: 1 }}>
-        <List dense disablePadding>
-          {accounts.map((account, i) => (
-            <ListItem key={account.name} disableGutters divider={i !== accounts.length - 1}>
-              <ListItemAvatar>
-                <GitHubAvatar account={account} />
-              </ListItemAvatar>
-              <ListItemText
-                primary={account.name}
-                secondary={account.expiresAt && `Expires at ${account.expiresAt.toLocaleString()}`}
-              />
-              <ListItemSecondaryAction>
-                <Tooltip title={`Switch to ${account.name}`}>
-                  <span>
-                    <IconButton
-                      color="primary"
-                      disabled={account.active}
-                      onClick={() => handleSwitch(account.name)}
-                    >
-                      <Login />
-                    </IconButton>
-                  </span>
-                </Tooltip>
-                <Tooltip
-                  title={`Remove ${account.name}`}
-                  onClick={() => handleRemove(account.name)}
-                >
-                  <IconButton color="warning">
-                    <Close />
-                  </IconButton>
-                </Tooltip>
-              </ListItemSecondaryAction>
-            </ListItem>
+    <div>
+      <Notice>You can manage your logged in accounts here.</Notice>
+      {accounts.length > 0 ? (
+        <ul className="mb-4 divide-y divide-neutral-200 rounded-lg border border-neutral-200 dark:divide-neutral-800 dark:border-neutral-800">
+          {accounts.map((account) => (
+            <li key={account.name} className="flex items-center gap-3 px-3 py-2.5">
+              <GitHubAvatar account={account} />
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="truncate text-sm font-semibold">{account.name}</span>
+                  {account.active && (
+                    <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-medium text-green-700 dark:bg-green-900/40 dark:text-green-400">
+                      Active
+                    </span>
+                  )}
+                </div>
+                {account.expiresAt && (
+                  <div className="truncate text-xs text-neutral-500">
+                    Expires at {account.expiresAt.toLocaleString()}
+                  </div>
+                )}
+              </div>
+              <IconButton
+                title={`Switch to ${account.name}`}
+                disabled={account.active}
+                onClick={() => handleSwitch(account.name)}
+              >
+                <LogIn className="size-4" />
+              </IconButton>
+              <IconButton
+                tone="danger"
+                title={`Remove ${account.name}`}
+                onClick={() => handleRemove(account.name)}
+              >
+                <X className="size-4" />
+              </IconButton>
+            </li>
           ))}
-        </List>
-      </Box>
-      <Button
-        variant="contained"
-        sx={{ textTransform: 'none' }}
-        startIcon={<PersonAdd />}
-        onClick={handleLogin}
-      >
+        </ul>
+      ) : (
+        <p className="mb-4 rounded-lg border border-dashed border-neutral-300 px-3 py-6 text-center text-sm text-neutral-500 dark:border-neutral-700">
+          No accounts yet. Log in to GitHub to add one.
+        </p>
+      )}
+      <PrimaryButton onClick={handleLogin}>
+        <UserPlus className="size-4" />
         Login Another Account
-      </Button>
-    </Box>
+      </PrimaryButton>
+    </div>
   )
 }

@@ -1,59 +1,30 @@
-import { GitHub } from '@mui/icons-material'
-import { Avatar, Container, IconButton, Typography } from '@mui/material'
 import { useState } from 'react'
 import logo from '../../assets/logo.png'
+import { GitHubIcon } from './ui'
 
 export default function Header() {
   const [active, setActive] = useState(false)
 
-  function handleClick() {
-    setActive(!active)
-  }
   return (
-    <Container
-      component="header"
-      sx={{
-        py: 1,
-        borderBottom: 1,
-        borderBottomColor: 'divider',
-        display: 'flex',
-        alignItems: 'center',
-      }}
-    >
-      <Typography
-        display="flex"
-        alignItems="center"
-        variant="h6"
-        component="h1"
-        flex="1"
-        fontWeight="bold"
-      >
-        <Avatar
-          src={logo}
-          variant="square"
-          className={active ? 'active' : ''}
-          onClick={handleClick}
-          sx={{
-            mr: 2,
-            width: 32,
-            height: 32,
-            transform: 'rotate(0turn)',
-            transition: 'transform 0.5s ease-in-out',
-            '&.active': {
-              transform: 'rotate(-10turn)',
-            },
-          }}
-        />
-        GitHub Account Switcher
-      </Typography>
-
-      <IconButton
-        size="small"
+    <header className="flex items-center gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+      <img
+        src={logo}
+        alt=""
+        onClick={() => setActive(!active)}
+        className={`size-8 cursor-pointer transition-transform duration-500 ease-in-out ${
+          active ? '-rotate-[3600deg]' : ''
+        }`}
+      />
+      <h1 className="flex-1 text-base font-semibold">GitHub Account Auto Switcher</h1>
+      <a
         href="https://github.com/yuezk/github-account-switcher"
         target="_blank"
+        rel="noreferrer"
+        title="View on GitHub"
+        className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
       >
-        <GitHub />
-      </IconButton>
-    </Container>
+        <GitHubIcon className="size-5" />
+      </a>
+    </header>
   )
 }
