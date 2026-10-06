@@ -84,6 +84,9 @@ async function buildAddRules(): Promise<DeclarativeNetRequest.Rule[]> {
       },
       condition: {
         regexFilter: `${rule.urlPattern}|__account__=${rule.account}`,
+        // requestDomains also matches subdomains, so exclude gist explicitly
+        requestDomains: ['github.com'],
+        excludedRequestDomains: ['gist.github.com'],
         resourceTypes: RESOURCE_TYPES,
       },
     })

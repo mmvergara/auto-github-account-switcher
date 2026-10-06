@@ -24,7 +24,7 @@ export default defineManifest({
   },
   content_scripts: [
     {
-      matches: ['https://*.github.com/*'],
+      matches: ['https://github.com/*'],
       run_at: 'document_start',
       js: ['src/content/index.ts'],
     },
