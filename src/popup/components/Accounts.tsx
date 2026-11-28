@@ -20,8 +20,8 @@ function GitHubAvatar({ account }: { account: Account }) {
       />
       {active && (
         <span className="absolute -right-0.5 -bottom-0.5 flex size-3">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-green-500 opacity-75" />
-          <span className="relative inline-flex size-3 rounded-full border-2 border-white bg-green-500 dark:border-neutral-950" />
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-[#268535] opacity-75" />
+          <span className="relative inline-flex size-3 rounded-full border-2 border-white bg-[#268535] dark:border-[#0e1119]" />
         </span>
       )}
     </div>
@@ -96,7 +96,7 @@ export default function Accounts() {
                 <div className="flex items-center gap-2">
                   <span className="truncate text-sm font-semibold">{account.name}</span>
                   {account.active && (
-                    <span className="rounded-full bg-green-100 px-2 py-0.5 text-[10px] font-medium text-green-700 dark:bg-green-900/40 dark:text-green-400">
+                    <span className="rounded-full bg-[#268535]/10 px-2 py-0.5 text-[10px] font-medium text-[#268535] dark:bg-[#268535]/25 dark:text-green-400">
                       Active
                     </span>
                   )}

@@ -26,7 +26,7 @@ export function PrimaryButton({
   return (
     <button
       type="button"
-      className={`inline-flex items-center gap-2 rounded-md bg-green-600 px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`inline-flex items-center gap-2 rounded-md bg-[#268535] px-3 py-1.5 text-sm font-medium text-white shadow-sm hover:bg-[#1f6e2c] disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       {...props}
     />
   )

@@ -6,7 +6,7 @@ export default function Header() {
   const [active, setActive] = useState(false)
 
   return (
-    <header className="flex items-center gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+    <header className="flex items-center gap-3 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800 dark:bg-[#0e1119]">
       <img
         src={logo}
         alt=""

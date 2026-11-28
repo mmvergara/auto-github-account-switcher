@@ -2,6 +2,11 @@
 
 @layer base {
   body {
-    @apply bg-white text-neutral-900 antialiased dark:bg-neutral-950 dark:text-neutral-100;
+    @apply bg-white text-neutral-900 antialiased dark:bg-[#0e1119] dark:text-neutral-100;
+  }
+
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
   }
 }
