@@ -1,4 +1,4 @@
-import { Check, ChevronDown, ChevronUp, Pencil, TriangleAlert, X } from 'lucide-react'
+import { Check, Pencil, TriangleAlert, X } from 'lucide-react'
 import { useState } from 'react'
 import type { Account } from '../../services/account'
 import { Rule } from '../../services/rule'
@@ -12,12 +12,10 @@ type Props = {
   mode?: 'view' | 'edit'
   onDone: (rule: Rule) => void
   onDelete: (rule: Rule) => void
-  onMoveUp?: () => void
-  onMoveDown?: () => void
 }
 
 export default function RuleItem(props: Props) {
-  const { accounts, initialValue, mode, onDone, onDelete, onMoveUp, onMoveDown } = props
+  const { accounts, initialValue, mode, onDone, onDelete } = props
   const [rule, setRule] = useState<Rule>(
     initialValue ?? { id: Date.now(), urlPattern: '', account: '' },
   )
@@ -78,16 +76,6 @@ export default function RuleItem(props: Props) {
       }`}
     >
       <div className="flex items-start gap-2">
-        {initialValue && !isEditing && (
-          <div className="flex shrink-0 flex-col">
-            <MoveButton title="Move up" onClick={onMoveUp}>
-              <ChevronUp className="size-3.5" />
-            </MoveButton>
-            <MoveButton title="Move down" onClick={onMoveDown}>
-              <ChevronDown className="size-3.5" />
-            </MoveButton>
-          </div>
-        )}
         <Field
           className="flex-1"
           placeholder="regular expression, e.g., /prefix-.+"
@@ -128,22 +116,6 @@ export default function RuleItem(props: Props) {
         </p>
       )}
     </div>
-  )
-}
-
-type MoveButtonProps = { title: string; onClick?: () => void; children: React.ReactNode }
-
-function MoveButton({ title, onClick, children }: MoveButtonProps) {
-  return (
-    <button
-      type="button"
-      title={title}
-      onClick={onClick}
-      disabled={!onClick}
-      className="rounded p-0.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
-    >
-      {children}
-    </button>
   )
 }
 

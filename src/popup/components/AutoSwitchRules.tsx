@@ -43,11 +43,6 @@ export default function AutoSwitchRules() {
     setRules(await ruleService.getAll())
   }
 
-  async function moveRule(rule: Rule, offset: number) {
-    await ruleService.move(rule.id, offset)
-    setRules(await ruleService.getAll())
-  }
-
   async function removeRule(rule: Rule) {
     await ruleService.remove(rule.id)
     setRules(await ruleService.getAll())
@@ -86,13 +81,11 @@ export default function AutoSwitchRules() {
 
       {(rules.length > 0 || isAdding) && (
         <div className="mb-4 flex flex-col gap-2">
-          {rules.map((rule, index) => (
+          {rules.map((rule) => (
             <RuleItem
               key={rule.id}
               accounts={accounts}
               initialValue={rule}
-              onMoveUp={index > 0 ? () => moveRule(rule, -1) : undefined}
-              onMoveDown={index < rules.length - 1 ? () => moveRule(rule, 1) : undefined}
               onDone={updateRule}
               onDelete={removeRule}
             />
