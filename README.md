@@ -1,6 +1,8 @@
 <div align="center">
 
-# GitHub Account Auto Switcher
+<img src="./public/img/logo.svg" width="120" alt="" />
+
+# Auto GitHub Account Switcher
 
 **Use several GitHub accounts in one browser, and let each URL pick the right one.**
 
@@ -44,10 +46,8 @@ Get the latest `chrome.zip` or `firefox.zip` from [Releases](https://github.com/
 ## Switching accounts
 
 1. Sign in to GitHub. The extension saves the account automatically.
-2. To add another, click **Login Another Account** in the popup (or **Add another account** in GitHub's avatar menu) and sign in.
-3. Open the popup and click the account you want to use.
-
-You can also switch without the popup: click your avatar in the top-right corner of any GitHub page and pick an account there.
+2. To add another, click **Login Another Account** in the popup, or **Add another account** in GitHub's avatar menu, and sign in.
+3. Switch by clicking an account in the popup, or in the avatar menu at the top right of any GitHub page.
 
 ## Auto switch rules
 
@@ -65,7 +65,7 @@ Say your company's organizations look like `github.com/acme-*` and your work use
 | `/.+?_acme` | Any user page ending in `_acme` |
 | `/acme-.+?\|/.+?_acme` | Both of the above in one rule |
 
-Every other page keeps using your personal account.
+Pages that match no rule keep whichever account you're currently using.
 
 ## How it works
 
