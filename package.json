@@ -51,5 +51,15 @@
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "vite": "^8.4.0"
+  },
+  "prettier": {
+    "jsxSingleQuote": false,
+    "singleQuote": true,
+    "trailingComma": "all",
+    "endOfLine": "lf",
+    "printWidth": 100,
+    "semi": false,
+    "tabWidth": 2,
+    "useTabs": false
   }
 }
