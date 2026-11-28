@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import logo from '../../assets/logo.png'
+import logo from '../../assets/logo.svg'
 import { GitHubIcon } from './ui'
 
 export default function Header() {
@@ -15,7 +15,7 @@ export default function Header() {
           active ? '-rotate-[3600deg]' : ''
         }`}
       />
-      <h1 className="flex-1 text-base font-semibold">GitHub Account Auto Switcher</h1>
+      <h1 className="flex-1 text-base font-semibold">Auto GitHub Account Switcher</h1>
       <a
         href="https://github.com/mmvergara/github-account-auto-switcher"
         target="_blank"
