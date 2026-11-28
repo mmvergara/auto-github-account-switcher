@@ -80,21 +80,23 @@ async function updateDynamicRequestRules() {
   console.info('Current dynamic rules:', rules)
 }
 
-async function switchForPage(url: string) {
+// Returns whether the account was switched
+async function switchForPage(url: string): Promise<boolean> {
   const rules = await ruleService.getAll()
   const rule = findPageRule(rules, url, await ruleService.getDefaultAccount())
   if (!rule) {
-    return
+    return false
   }
 
   // Swapping in the account that is already active would only churn its cookies
   const active = await cookie.get('dotcom_user')
   if (active?.value === rule.account) {
-    return
+    return false
   }
 
-  console.info('onBeforeRequest: found an auto switch rule for url', url, rule)
+  console.info('found an auto switch rule for url', url, rule)
   await accountService.switchTo(rule.account)
+  return true
 }
 
 // Watch the requests, if the main_frame url matches any of the auto switch rules, switch to the account
@@ -153,6 +155,8 @@ function handleMessage(message: RequestMessage) {
       return cookie.clear()
     case 'getAutoSwitchRules':
       return ruleService.getAll()
+    case 'switchForPage':
+      return switchForPage(message.url)
   }
 }
 

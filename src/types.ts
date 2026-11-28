@@ -20,9 +20,14 @@ export type RemoveAccountResponse = Response
 export type GetAutoSwitchRulesMessage = Message<'getAutoSwitchRules'>
 export type GetAutoSwitchRulesResponse = Response<Rule[]>
 
+export type SwitchForPageMessage = Message<'switchForPage', { url: string }>
+// Whether the account was switched
+export type SwitchForPageResponse = Response<boolean>
+
 export type RequestMessage =
   | GetAccountsMessage
   | ClearCookiesMessage
   | SwitchAccountMessage
   | RemoveAccountMessage
   | GetAutoSwitchRulesMessage
+  | SwitchForPageMessage
