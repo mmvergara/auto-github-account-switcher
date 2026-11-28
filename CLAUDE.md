@@ -12,6 +12,8 @@ Browser extension (Chrome MV3 + Firefox) that saves GitHub session cookies per a
 
 CI (`.github/workflows/ci.yml`) runs type check, lint, tests and build on pushes to `main` and on PRs.
 
+Releases use release-please (`.github/workflows/release.yml`). Pushes to `main` keep a release PR open that bumps `package.json` and `CHANGELOG.md` from conventional commits (`feat` minor, `fix` patch, `!` major). Merging it tags the release, and the workflow attaches `chrome.zip` and `firefox.zip`. Don't bump the version by hand.
+
 ## Testing
 
 Only pure logic is tested: rule matching, request rules, account tagging, cookie snapshots, popup validation. Keep it in modules that don't import `webextension-polyfill` (`src/background/requestRules.ts`, `src/content/accountTag.ts`, `src/services/cookieSnapshot.ts`, `src/popup/validation.ts`), with a `*.test.ts` next to each, so tests need no mocks. Don't test UI, storage wrappers or code that only calls `browser.*`. Verify anything else by loading the unpacked build in a browser.
