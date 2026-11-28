@@ -1,7 +1,7 @@
 {
   "name": "github-account-auto-switcher",
   "version": "2.0.0",
-  "author": "Kevin Yue <yuezk001@gmail.com>",
+  "author": "mmvergara",
   "description": "Switch between multiple GitHub accounts in one click, and automatically use the right account based on URL rules.",
   "type": "module",
   "license": "MIT",
@@ -24,33 +24,32 @@
     "fmt": "prettier --write '**/*.{tsx,ts,json,css,scss,md}'"
   },
   "dependencies": {
-    "lucide-react": "^1.52.0",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
+    "lucide-react": "^1.82.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "webextension-polyfill": "^0.12.0"
   },
   "devDependencies": {
     "@crxjs/vite-plugin": "^3.0.0",
     "@eslint/js": "^10.0.1",
-    "@tailwindcss/vite": "^4.3.3",
-    "@types/adm-zip": "^0.5.8",
-    "@types/node": "^26.6.4",
-    "@types/react": "^19.3.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/webextension-polyfill": "^0.12.6",
-    "@typescript-eslint/eslint-plugin": "^8.71.1",
-    "@typescript-eslint/parser": "^8.71.1",
-    "@vitejs/plugin-react": "^6.1.2",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "adm-zip": "^0.6.1",
     "cpy": "^13.2.3",
-    "del": "^8.0.1",
-    "eslint": "^10.12.0",
+    "del": "^9.0.1",
+    "eslint": "^10.15.0",
     "eslint-config-prettier": "^10.1.8",
-    "eslint-plugin-prettier": "^5.5.6",
-    "prettier": "^3.9.9",
-    "tailwindcss": "^4.3.3",
+    "eslint-plugin-prettier": "^5.5.7",
+    "prettier": "^3.10.1",
+    "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vite": "^8.3.2"
+    "vite": "^8.4.0"
   }
 }
