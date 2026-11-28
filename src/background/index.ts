@@ -170,16 +170,14 @@ function handleMessage(message: RequestMessage) {
 }
 
 function listenMessage() {
-  browser.runtime.onMessage.addListener(
-    async (request: unknown): Promise<Response<unknown>> => {
-      try {
-        const data = await handleMessage(request as RequestMessage)
-        return { success: true, data }
-      } catch (error: unknown) {
-        return { success: false, error: error as Error }
-      }
-    },
-  )
+  browser.runtime.onMessage.addListener(async (request: unknown): Promise<Response<unknown>> => {
+    try {
+      const data = await handleMessage(request as RequestMessage)
+      return { success: true, data }
+    } catch (error: unknown) {
+      return { success: false, error: error as Error }
+    }
+  })
 }
 
 function interceptRequests() {

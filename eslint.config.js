@@ -4,7 +4,7 @@ import tsparser from '@typescript-eslint/parser'
 import prettierRecommended from 'eslint-plugin-prettier/recommended'
 
 export default [
-  { ignores: ['dist/**', 'node_modules/**'] },
+  { ignores: ['dist/**', 'dist_firefox/**', 'release/**', 'node_modules/**'] },
   js.configs.recommended,
   ...tseslint.configs['flat/recommended'],
   prettierRecommended,
@@ -12,8 +12,15 @@ export default [
     files: ['**/*.{ts,tsx}'],
     languageOptions: {
       parser: tsparser,
-      parserOptions: { project: 'tsconfig.json', tsconfigRootDir: import.meta.dirname, sourceType: 'module' },
+      parserOptions: {
+        project: 'tsconfig.json',
+        tsconfigRootDir: import.meta.dirname,
+        sourceType: 'module',
+      },
     },
-    rules: { 'prettier/prettier': 'error' },
+    rules: {
+      'prettier/prettier': 'error',
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
+    },
   },
 ]

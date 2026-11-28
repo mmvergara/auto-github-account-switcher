@@ -32,9 +32,12 @@ async function buildFirefox() {
     )
     .concat(['webRequestBlocking', ...host_permissions])
 
-  const webAccessibleResources = web_accessible_resources.reduce((acc: string[], item: any) => {
-    return acc.concat(item.resources)
-  }, [])
+  const webAccessibleResources = web_accessible_resources.reduce(
+    (acc: string[], item: { resources: string[] }) => {
+      return acc.concat(item.resources)
+    },
+    [],
+  )
 
   const firefoxManifest = {
     ...rest,

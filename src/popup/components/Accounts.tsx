@@ -48,12 +48,12 @@ export default function Accounts() {
     const tab = await getCurrentTab()
     const rules = await rule.getAll()
 
-    if (isNormalGitHubUrl(tab?.url, rules)) {
-      await browser.tabs.update(tab?.id!, {
-        url: `https://github.com/login?return_to=${encodeURIComponent(tab?.url ?? '')}`,
+    if (tab?.id !== undefined && isNormalGitHubUrl(tab.url, rules)) {
+      await browser.tabs.update(tab.id, {
+        url: `https://github.com/login?return_to=${encodeURIComponent(tab.url ?? '')}`,
       })
-    } else if (isGitHubUrl(tab?.url)) {
-      await browser.tabs.update(tab?.id!, { url: 'https://github.com/login' })
+    } else if (tab?.id !== undefined && isGitHubUrl(tab.url)) {
+      await browser.tabs.update(tab.id, { url: 'https://github.com/login' })
     } else {
       await browser.tabs.create({ url: 'https://github.com/login' })
     }
@@ -68,10 +68,10 @@ export default function Accounts() {
     const rules = await rule.getAll()
 
     // If the current tab is a normal GitHub page, reload it.
-    if (isNormalGitHubUrl(tab?.url, rules)) {
-      await browser.tabs.reload(tab?.id!)
-    } else if (isGitHubUrl(tab?.url)) {
-      await browser.tabs.update(tab?.id!, { url: 'https://github.com' })
+    if (tab?.id !== undefined && isNormalGitHubUrl(tab.url, rules)) {
+      await browser.tabs.reload(tab.id)
+    } else if (tab?.id !== undefined && isGitHubUrl(tab.url)) {
+      await browser.tabs.update(tab.id, { url: 'https://github.com' })
     } else {
       await browser.tabs.create({ url: 'https://github.com' })
     }
