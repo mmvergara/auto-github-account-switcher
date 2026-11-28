@@ -46,6 +46,44 @@ export function findPageRule(
   )
 }
 
+export type PageResult =
+  | { kind: 'rule'; rule: Rule; position: number }
+  | { kind: 'default'; account: string }
+  | { kind: 'auth' }
+  | { kind: 'none' }
+  | { kind: 'unhandled' }
+
+// Accepts a full URL, `github.com/...` or a bare path such as `/acme`
+export function toGitHubUrl(input: string): string {
+  const value = input.trim()
+  if (value.startsWith('/')) {
+    return `https://github.com${value}`
+  }
+  if (!/^[a-z]+:\/\//i.test(value)) {
+    return `https://${value}`
+  }
+  return value
+}
+
+// Explains which account a page would use, mirroring findPageRule
+export function explainPage(rules: Rule[], url: string, defaultAccount?: string): PageResult {
+  if (!/^https:\/\/github\.com(\/|$)/.test(url)) {
+    return { kind: 'unhandled' }
+  }
+
+  const position = rules.findIndex((rule) => new RegExp(rule.urlPattern).test(url))
+  if (position !== -1) {
+    return { kind: 'rule', rule: rules[position], position: position + 1 }
+  }
+
+  const fallback = fallbackRule(url, defaultAccount)
+  if (fallback) {
+    return { kind: 'default', account: fallback.account }
+  }
+
+  return defaultAccount ? { kind: 'auth' } : { kind: 'none' }
+}
+
 export function findRequestRule(
   rules: Rule[],
   url: string,

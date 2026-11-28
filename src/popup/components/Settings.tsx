@@ -23,7 +23,7 @@ export default function Settings() {
             onClick={() => setValue(tab)}
             className={`-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors ${
               value === tab
-                ? 'border-orange-500 text-neutral-900 dark:text-neutral-100'
+                ? 'border-[#268535] text-neutral-900 dark:text-neutral-100'
                 : 'border-transparent text-neutral-500 hover:text-neutral-900 dark:hover:text-neutral-100'
             }`}
           >

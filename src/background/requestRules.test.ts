@@ -5,10 +5,12 @@ import {
   AUTH_PAGE_PATTERN,
   cookieHeader,
   DEFAULT_RULE_ID,
+  explainPage,
   findPageRule,
   findRequestRule,
   requestPattern,
   toDnrRules,
+  toGitHubUrl,
 } from './requestRules'
 
 const cookie = (name: string, value: string) => ({ name, value }) as Cookies.Cookie
@@ -124,5 +126,44 @@ describe('default account', () => {
 
   it('is skipped in DNR when the account has no cookies', () => {
     expect(toDnrRules([], cookies, 'ghost')).toHaveLength(0)
+  })
+})
+
+describe('toGitHubUrl', () => {
+  it('accepts paths, bare hosts and full URLs', () => {
+    expect(toGitHubUrl(' /acme ')).toBe('https://github.com/acme')
+    expect(toGitHubUrl('github.com/acme')).toBe('https://github.com/acme')
+    expect(toGitHubUrl('https://github.com/acme')).toBe('https://github.com/acme')
+  })
+})
+
+describe('explainPage', () => {
+  it('names the first matching rule and its position', () => {
+    expect(explainPage([personal, work], 'https://github.com/acme')).toEqual({
+      kind: 'rule',
+      rule: personal,
+      position: 1,
+    })
+  })
+
+  it('falls back to the default account, except on sign-in pages', () => {
+    expect(explainPage([work], 'https://github.com/x', 'bob')).toEqual({
+      kind: 'default',
+      account: 'bob',
+    })
+    expect(explainPage([work], 'https://github.com/login', 'bob')).toEqual({ kind: 'auth' })
+  })
+
+  it('keeps the active account when nothing applies', () => {
+    expect(explainPage([work], 'https://github.com/x')).toEqual({ kind: 'none' })
+  })
+
+  it('ignores other sites and subdomains', () => {
+    expect(explainPage([personal], 'https://gist.github.com/x', 'bob')).toEqual({
+      kind: 'unhandled',
+    })
+    expect(explainPage([personal], 'https://github.company.com/x', 'bob')).toEqual({
+      kind: 'unhandled',
+    })
   })
 })

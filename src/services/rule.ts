@@ -29,6 +29,21 @@ async function remove(id: number) {
   })
 }
 
+// Rules are checked in list order, so moving one changes which rule wins
+async function move(id: number, offset: number) {
+  await storage.update<Rule[]>('rules', (rules = []) => {
+    const from = rules.findIndex((rule) => rule.id === id)
+    const to = from + offset
+    if (from === -1 || to < 0 || to >= rules.length) {
+      return rules
+    }
+    const next = [...rules]
+    const [rule] = next.splice(from, 1)
+    next.splice(to, 0, rule)
+    return next
+  })
+}
+
 async function getDefaultAccount(): Promise<string | undefined> {
   return (await storage.get<string>('defaultAccount')) || undefined
 }
@@ -43,5 +58,6 @@ export default {
   setDefaultAccount,
   add,
   update,
+  move,
   remove,
 }

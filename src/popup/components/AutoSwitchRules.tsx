@@ -4,6 +4,7 @@ import accountService, { Account } from '../../services/account'
 import ruleService, { Rule } from '../../services/rule'
 import AccountSelect from './AccountSelect'
 import RuleItem from './RuleItem'
+import UrlTester from './UrlTester'
 import { Notice, PrimaryButton } from './ui'
 
 export default function AutoSwitchRules() {
@@ -42,6 +43,11 @@ export default function AutoSwitchRules() {
     setRules(await ruleService.getAll())
   }
 
+  async function moveRule(rule: Rule, offset: number) {
+    await ruleService.move(rule.id, offset)
+    setRules(await ruleService.getAll())
+  }
+
   async function removeRule(rule: Rule) {
     await ruleService.remove(rule.id)
     setRules(await ruleService.getAll())
@@ -50,15 +56,16 @@ export default function AutoSwitchRules() {
   return (
     <div>
       <Notice>
-        When the request URL path matches the regular expression, the account will be switched to
-        the specified account automatically,{' '}
+        Opening a page whose full URL matches a rule's regular expression switches to that rule's
+        account. Rules are checked top to bottom and the first match wins. Pages that match no rule
+        use the default account, if one is set.{' '}
         <a
           href="https://github.com/mmvergara/auto-github-account-switcher#auto-switch-rules"
           target="_blank"
           rel="noreferrer"
           className="font-medium underline underline-offset-2"
         >
-          see help
+          See help
         </a>
         .
       </Notice>
@@ -79,11 +86,13 @@ export default function AutoSwitchRules() {
 
       {(rules.length > 0 || isAdding) && (
         <div className="mb-4 flex flex-col gap-2">
-          {rules.map((rule) => (
+          {rules.map((rule, index) => (
             <RuleItem
               key={rule.id}
               accounts={accounts}
               initialValue={rule}
+              onMoveUp={index > 0 ? () => moveRule(rule, -1) : undefined}
+              onMoveDown={index < rules.length - 1 ? () => moveRule(rule, 1) : undefined}
               onDone={updateRule}
               onDelete={removeRule}
             />
@@ -93,6 +102,8 @@ export default function AutoSwitchRules() {
           )}
         </div>
       )}
+
+      <UrlTester rules={rules} defaultAccount={defaultAccount} />
 
       <PrimaryButton onClick={startAdding} disabled={isAdding}>
         <Plus className="size-4" />

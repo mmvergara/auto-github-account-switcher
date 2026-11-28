@@ -1,4 +1,4 @@
-import { Check, Pencil, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronUp, Pencil, TriangleAlert, X } from 'lucide-react'
 import { useState } from 'react'
 import type { Account } from '../../services/account'
 import { Rule } from '../../services/rule'
@@ -12,10 +12,12 @@ type Props = {
   mode?: 'view' | 'edit'
   onDone: (rule: Rule) => void
   onDelete: (rule: Rule) => void
+  onMoveUp?: () => void
+  onMoveDown?: () => void
 }
 
 export default function RuleItem(props: Props) {
-  const { accounts, initialValue, mode, onDone, onDelete } = props
+  const { accounts, initialValue, mode, onDone, onDelete, onMoveUp, onMoveDown } = props
   const [rule, setRule] = useState<Rule>(
     initialValue ?? { id: Date.now(), urlPattern: '', account: '' },
   )
@@ -63,41 +65,85 @@ export default function RuleItem(props: Props) {
     setRule({ ...rule, account: value })
   }
 
+  // A rule for an account that isn't saved would sign the user out on matching pages
+  const isMissingAccount =
+    !isEditing && !!rule.account && !accounts.some(({ name }) => name === rule.account)
+
   return (
-    <div className="flex items-start gap-2 rounded-lg border border-neutral-200 p-2 dark:border-neutral-800">
-      <Field
-        className="flex-1"
-        placeholder="regular expression, e.g., /prefix-.+"
-        error={urlPatternValidation}
-        value={rule.urlPattern}
-        onChange={handleUrlPatternChange}
-        autoFocus={isEditing}
-        disabled={!isEditing}
-      />
-      <AccountSelect
-        className="w-44 shrink-0"
-        accounts={accounts}
-        placeholder="Account"
-        error={accountValidation}
-        value={rule.account}
-        onChange={handleAccountChange}
-        disabled={!isEditing}
-      />
-      <div className="flex shrink-0 pt-0.5">
-        {isEditing ? (
-          <IconButton title="Done" onClick={handleDone}>
-            <Check className="size-4" />
-          </IconButton>
-        ) : (
-          <IconButton title="Edit" onClick={handleEdit}>
-            <Pencil className="size-4" />
-          </IconButton>
+    <div
+      className={`rounded-lg border p-2 ${
+        isMissingAccount
+          ? 'border-red-300 dark:border-red-900/70'
+          : 'border-neutral-200 dark:border-neutral-800'
+      }`}
+    >
+      <div className="flex items-start gap-2">
+        {initialValue && !isEditing && (
+          <div className="flex shrink-0 flex-col">
+            <MoveButton title="Move up" onClick={onMoveUp}>
+              <ChevronUp className="size-3.5" />
+            </MoveButton>
+            <MoveButton title="Move down" onClick={onMoveDown}>
+              <ChevronDown className="size-3.5" />
+            </MoveButton>
+          </div>
         )}
-        <IconButton tone="danger" title="Delete" onClick={handleDelete}>
-          <X className="size-4" />
-        </IconButton>
+        <Field
+          className="flex-1"
+          placeholder="regular expression, e.g., /prefix-.+"
+          error={urlPatternValidation}
+          value={rule.urlPattern}
+          onChange={handleUrlPatternChange}
+          autoFocus={isEditing}
+          disabled={!isEditing}
+        />
+        <AccountSelect
+          className="w-40 shrink-0"
+          accounts={accounts}
+          placeholder="Account"
+          error={accountValidation}
+          value={rule.account}
+          onChange={handleAccountChange}
+          disabled={!isEditing}
+        />
+        <div className="flex shrink-0 pt-0.5">
+          {isEditing ? (
+            <IconButton title="Done" onClick={handleDone}>
+              <Check className="size-4" />
+            </IconButton>
+          ) : (
+            <IconButton title="Edit" onClick={handleEdit}>
+              <Pencil className="size-4" />
+            </IconButton>
+          )}
+          <IconButton tone="danger" title="Delete" onClick={handleDelete}>
+            <X className="size-4" />
+          </IconButton>
+        </div>
       </div>
+      {isMissingAccount && (
+        <p className="mt-1.5 flex items-center gap-1.5 px-1 text-xs text-red-600 dark:text-red-400">
+          <TriangleAlert className="size-3.5 shrink-0" />
+          {rule.account} isn't saved. Matching pages will sign you out until you sign in to it.
+        </p>
+      )}
     </div>
+  )
+}
+
+type MoveButtonProps = { title: string; onClick?: () => void; children: React.ReactNode }
+
+function MoveButton({ title, onClick, children }: MoveButtonProps) {
+  return (
+    <button
+      type="button"
+      title={title}
+      onClick={onClick}
+      disabled={!onClick}
+      className="rounded p-0.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 disabled:pointer-events-none disabled:opacity-30 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+    >
+      {children}
+    </button>
   )
 }
 
