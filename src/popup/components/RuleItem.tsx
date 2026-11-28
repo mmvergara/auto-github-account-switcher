@@ -1,60 +1,8 @@
 import { Check, Pencil, X } from 'lucide-react'
 import { useState } from 'react'
 import { Rule } from '../../services/rule'
+import { validateAccount, validateUrlPattern } from '../validation'
 import { IconButton } from './ui'
-
-function isValidRegex(regex: string) {
-  try {
-    new RegExp(regex)
-    return true
-  } catch {
-    return false
-  }
-}
-
-function isValidAccount(account: string) {
-  return /^(?![-_])(?!.*[-_]{2})[A-Za-z0-9_-]+(?<![-_])$/g.test(account)
-}
-
-function validateUrlPattern(urlPattern: string): { valid: boolean; message?: string } {
-  if (urlPattern.trim() === '') {
-    return {
-      valid: false,
-      message: 'URL pattern is required',
-    }
-  }
-
-  if (!isValidRegex(urlPattern)) {
-    return {
-      valid: false,
-      message: 'Invalid regular expression',
-    }
-  }
-
-  return {
-    valid: true,
-  }
-}
-
-function validateAccount(account: string): { valid: boolean; message?: string } {
-  if (account.trim() === '') {
-    return {
-      valid: false,
-      message: 'Account is required',
-    }
-  }
-
-  if (!isValidAccount(account)) {
-    return {
-      valid: false,
-      message: 'Invalid account',
-    }
-  }
-
-  return {
-    valid: true,
-  }
-}
 
 type Props = {
   initialValue?: Rule

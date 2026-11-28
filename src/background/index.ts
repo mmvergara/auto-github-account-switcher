@@ -4,14 +4,13 @@ import { setBadgeText } from '../services/badge'
 import cookie from '../services/cookie'
 import ruleService from '../services/rule'
 import { RequestMessage, Response } from '../types'
-
-const RESOURCE_TYPES: DeclarativeNetRequest.ResourceType[] = [
-  'main_frame',
-  'sub_frame',
-  'csp_report',
-  'websocket',
-  'xmlhttprequest',
-]
+import {
+  cookieHeader,
+  findPageRule,
+  findRequestRule,
+  RESOURCE_TYPES,
+  toDnrRules,
+} from './requestRules'
 
 async function syncAccounts() {
   const usernameCookie = await cookie.get('dotcom_user')
@@ -47,51 +46,13 @@ async function removeAccount(accountName: string) {
 
 async function buildCookieValue(accountName: string): Promise<string | null> {
   const account = await accountService.find(accountName)
-  const cookies = account?.cookies || []
-
-  if (!cookies.length) {
-    return null
-  }
-
-  return cookies
-    .map((cookie) => `${cookie.name}=${cookie.value}`)
-    .concat(`__account__=${accountName}`)
-    .join('; ')
+  return cookieHeader(account?.cookies ?? [], accountName)
 }
 
 async function buildAddRules(): Promise<DeclarativeNetRequest.Rule[]> {
-  const requestRules: DeclarativeNetRequest.Rule[] = []
-  const autoSwitchRules = await ruleService.getAll()
-
-  for (const [index, rule] of autoSwitchRules.entries()) {
-    const cookieValue = await buildCookieValue(rule.account)
-    if (!cookieValue) {
-      continue
-    }
-
-    requestRules.push({
-      id: index + 1,
-      priority: 1,
-      action: {
-        type: 'modifyHeaders',
-        requestHeaders: [
-          {
-            header: 'Cookie',
-            operation: 'set',
-            value: cookieValue,
-          },
-        ],
-      },
-      condition: {
-        regexFilter: `${rule.urlPattern}|__account__=${rule.account}`,
-        // requestDomains also matches subdomains, so exclude gist explicitly
-        requestDomains: ['github.com'],
-        excludedRequestDomains: ['gist.github.com'],
-        resourceTypes: RESOURCE_TYPES,
-      },
-    })
-  }
-  return requestRules
+  const accounts = await accountService.getAll()
+  const cookiesByAccount = Object.fromEntries(accounts.map(({ name, cookies }) => [name, cookies]))
+  return toDnrRules(await ruleService.getAll(), cookiesByAccount)
 }
 
 async function updateDynamicRequestRules() {
@@ -117,11 +78,10 @@ function watchAutoSwitchRequests() {
   browser.webRequest.onBeforeRequest.addListener(
     (details) => {
       ruleService.getAll().then((autoSwitchRules) => {
-        for (const rule of autoSwitchRules) {
-          if (new RegExp(rule.urlPattern).test(details.url)) {
-            console.info('onBeforeRequest: found an auto switch rule for url', details.url, rule)
-            return accountService.switchTo(rule.account)
-          }
+        const rule = findPageRule(autoSwitchRules, details.url)
+        if (rule) {
+          console.info('onBeforeRequest: found an auto switch rule for url', details.url, rule)
+          return accountService.switchTo(rule.account)
         }
       })
     },
@@ -187,21 +147,17 @@ function interceptRequests() {
         return { requestHeaders: details.requestHeaders }
       }
 
-      const autoSwitchRules = await ruleService.getAll()
-      for (const rule of autoSwitchRules) {
-        const urlPattern = `${rule.urlPattern}|__account__=${rule.account}`
-        if (new RegExp(urlPattern).test(details.url)) {
-          const cookieValue = await buildCookieValue(rule.account)
-          if (cookieValue) {
-            for (const header of details.requestHeaders) {
-              if (header.name.toLowerCase() === 'cookie') {
-                header.value = cookieValue
-              }
+      const rule = findRequestRule(await ruleService.getAll(), details.url)
+      if (rule) {
+        const cookieValue = await buildCookieValue(rule.account)
+        if (cookieValue) {
+          for (const header of details.requestHeaders) {
+            if (header.name.toLowerCase() === 'cookie') {
+              header.value = cookieValue
             }
           }
-          console.info('interceptRequests: found an auto switch rule for url', details.url, rule)
-          return { requestHeaders: details.requestHeaders }
         }
+        console.info('interceptRequests: found an auto switch rule for url', details.url, rule)
       }
 
       return { requestHeaders: details.requestHeaders }
