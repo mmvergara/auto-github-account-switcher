@@ -60,11 +60,12 @@ export default function UrlTester({ rules, defaultAccount }: Props) {
         onChange={(event) => setUrl(event.target.value)}
         className="mt-1 w-full rounded-md border border-neutral-300 bg-white px-2.5 py-1.5 font-mono text-sm outline-none placeholder:font-sans placeholder:text-neutral-400 focus:border-[#268535] focus:ring-2 focus:ring-[#268535]/30 dark:border-neutral-700 dark:bg-[#0e1119]"
       />
-      {description && (
-        <p className="mt-1 text-xs break-all text-neutral-600 dark:text-neutral-400">
-          {description}
-        </p>
-      )}
+      <p
+        role="status"
+        className="mt-1 text-xs break-all text-neutral-600 empty:hidden dark:text-neutral-400"
+      >
+        {description}
+      </p>
     </div>
   )
 }

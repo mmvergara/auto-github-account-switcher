@@ -140,7 +140,8 @@ function setCookieRule(
 
 // Earlier rules get a higher priority so the first matching rule wins, as in the list.
 // The default account sits below every rule, with sign-in pages allowed through above it.
-// Rules whose account has no saved cookies are skipped.
+// A rule whose account has no saved cookies leaves its requests untouched, so a lower rule
+// or the default account can't send another account's cookies in its place.
 export function toDnrRules(
   rules: Rule[],
   cookiesByAccount: Record<string, Cookies.Cookie[]>,
@@ -149,10 +150,16 @@ export function toDnrRules(
   const dnrRules: DeclarativeNetRequest.Rule[] = []
 
   for (const [index, rule] of rules.entries()) {
-    const dnrRule = setCookieRule(index + 1, rules.length - index + 2, rule, cookiesByAccount)
-    if (dnrRule) {
-      dnrRules.push(dnrRule)
-    }
+    const id = index + 1
+    const priority = rules.length - index + 2
+    dnrRules.push(
+      setCookieRule(id, priority, rule, cookiesByAccount) ?? {
+        id,
+        priority,
+        action: { type: 'allow' },
+        condition: dnrCondition(requestPattern(rule)),
+      },
+    )
   }
 
   if (defaultAccount) {

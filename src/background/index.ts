@@ -62,7 +62,18 @@ async function buildAddRules(): Promise<DeclarativeNetRequest.Rule[]> {
   )
 }
 
-async function updateDynamicRequestRules() {
+// Runs one task at a time in call order. A failed task is logged and the queue moves on.
+function serialize<A extends unknown[], R>(task: (...args: A) => Promise<R>) {
+  let queue: Promise<unknown> = Promise.resolve()
+  return (...args: A): Promise<R> => {
+    const run = queue.then(() => task(...args))
+    queue = run.catch((error) => console.error(error))
+    return run
+  }
+}
+
+// Serialized so overlapping refreshes don't remove and add the same rule ids at once
+const updateDynamicRequestRules = serialize(async () => {
   if (!browser.declarativeNetRequest) {
     return
   }
@@ -78,10 +89,11 @@ async function updateDynamicRequestRules() {
 
   const rules = await browser.declarativeNetRequest.getDynamicRules()
   console.info('Current dynamic rules:', rules)
-}
+})
 
-// Returns whether the account was switched
-async function switchForPage(url: string): Promise<boolean> {
+// Returns whether the account was switched. Serialized so switches never interleave their
+// cookie writes, and the last requested page decides the account.
+const switchForPage = serialize(async (url: string): Promise<boolean> => {
   const rules = await ruleService.getAll()
   const rule = findPageRule(rules, url, await ruleService.getDefaultAccount())
   if (!rule) {
@@ -97,13 +109,13 @@ async function switchForPage(url: string): Promise<boolean> {
   console.info('found an auto switch rule for url', url, rule)
   await accountService.switchTo(rule.account)
   return true
-}
+})
 
 // Watch the requests, if the main_frame url matches any of the auto switch rules, switch to the account
 function watchAutoSwitchRequests() {
   browser.webRequest.onBeforeRequest.addListener(
     (details) => {
-      switchForPage(details.url)
+      switchForPage(details.url).catch(() => {})
     },
     {
       urls: ['https://github.com/*'],
@@ -137,7 +149,7 @@ function watchCookies() {
 function watchRuleChanges() {
   browser.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && ('rules' in changes || 'defaultAccount' in changes)) {
-      updateDynamicRequestRules()
+      updateDynamicRequestRules().catch(() => {})
     }
   })
 }

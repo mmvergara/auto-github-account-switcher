@@ -69,11 +69,14 @@ describe('toDnrRules', () => {
     expect(first.priority).toBeGreaterThan(second.priority!)
   })
 
-  it('skips rules whose account has no saved cookies', () => {
+  it('lets requests for an account with no saved cookies through untouched', () => {
     const ghost: Rule = { id: 3, urlPattern: 'x', account: 'ghost' }
-    const rules = toDnrRules([ghost, work], cookies)
-    expect(rules).toHaveLength(1)
-    expect(rules[0].action.requestHeaders?.[0].value).toBe('user_session=a; __account__=alice')
+    const [ghostRule, workRule, fallback] = toDnrRules([ghost, work], cookies, 'bob')
+    expect(ghostRule.action.type).toBe('allow')
+    expect(ghostRule.condition.regexFilter).toBe(requestPattern(ghost))
+    expect(ghostRule.priority).toBeGreaterThan(workRule.priority!)
+    expect(ghostRule.priority).toBeGreaterThan(fallback.priority!)
+    expect(workRule.action.requestHeaders?.[0].value).toBe('user_session=a; __account__=alice')
   })
 
   it('gives each rule a unique id', () => {

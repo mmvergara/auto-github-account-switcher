@@ -84,6 +84,7 @@ export default function AccountSelect(props: Props) {
     <div ref={ref} className={`relative ${className}`}>
       <button
         type="button"
+        aria-expanded={open}
         onClick={() => setOpen(!open)}
         onKeyDown={(event) => event.key === 'Escape' && setOpen(false)}
         className={`flex w-full items-center justify-between gap-2 rounded-md border bg-white py-1.5 pr-2.5 pl-2 text-left text-sm outline-none transition-colors focus:ring-2 dark:bg-[#0e1119] ${
