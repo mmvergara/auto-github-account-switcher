@@ -42,7 +42,7 @@ export default function AutoSwitchRules() {
         When the request URL path matches the regular expression, the account will be switched to
         the specified account automatically,{' '}
         <a
-          href="https://github.com/mmvergara/github-account-auto-switcher#auto-switch-rules"
+          href="https://github.com/mmvergara/auto-github-account-switcher#auto-switch-rules"
           target="_blank"
           rel="noreferrer"
           className="font-medium underline underline-offset-2"

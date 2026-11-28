@@ -17,7 +17,7 @@ export default function Header() {
       />
       <h1 className="flex-1 text-base font-semibold">Auto GitHub Account Switcher</h1>
       <a
-        href="https://github.com/mmvergara/github-account-auto-switcher"
+        href="https://github.com/mmvergara/auto-github-account-switcher"
         target="_blank"
         rel="noreferrer"
         title="View on GitHub"

@@ -22,7 +22,7 @@ Chrome · Edge · Brave · Firefox
 
 ## Install
 
-Get the latest `chrome.zip` or `firefox.zip` from [Releases](https://github.com/mmvergara/github-account-auto-switcher/releases), or [build it yourself](./DEVELOPMENT.md).
+Get the latest `chrome.zip` or `firefox.zip` from [Releases](https://github.com/mmvergara/auto-github-account-switcher/releases), or [build it yourself](./DEVELOPMENT.md).
 
 <details open>
 <summary><b>Chrome, Edge, Brave</b></summary>
