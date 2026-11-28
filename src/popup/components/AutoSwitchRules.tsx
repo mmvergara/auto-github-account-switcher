@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { ChevronDown, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import accountService from '../../services/account'
 import ruleService, { Rule } from '../../services/rule'
@@ -68,18 +68,21 @@ export default function AutoSwitchRules() {
           <span className="font-medium">Default account</span>
           <span className="block text-xs text-neutral-500">Used on pages that match no rule</span>
         </span>
-        <select
-          className="w-36 rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-[#268535] focus:ring-2 focus:ring-[#268535]/30 dark:border-neutral-700 dark:bg-[#0e1119]"
-          value={defaultAccount}
-          onChange={changeDefaultAccount}
-        >
-          <option value="">None</option>
-          {accounts.map((account) => (
-            <option key={account} value={account}>
-              {account}
-            </option>
-          ))}
-        </select>
+        <div className="relative w-36">
+          <select
+            className="w-full appearance-none rounded-md border border-neutral-300 bg-white py-1.5 pr-8 pl-2 text-sm outline-none focus:border-[#268535] focus:ring-2 focus:ring-[#268535]/30 dark:border-neutral-700 dark:bg-[#0e1119]"
+            value={defaultAccount}
+            onChange={changeDefaultAccount}
+          >
+            <option value="">None</option>
+            {accounts.map((account) => (
+              <option key={account} value={account}>
+                {account}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-4 -translate-y-1/2 text-neutral-500" />
+        </div>
       </label>
 
       {(rules.length > 0 || isAdding) && (

@@ -25,3 +25,4 @@
 secrets.*.js
 docs
 GLOSSARY.md
+.vscode
