@@ -1,6 +1,7 @@
 import browser, { Cookies } from 'webextension-polyfill'
 import { setBadgeText } from './badge'
 import cookie from './cookie'
+import { sessionExpiresAt, toSetDetails } from './cookieSnapshot'
 import storage from './storage'
 
 type Cookie = Cookies.Cookie
@@ -28,15 +29,12 @@ async function getAll(): Promise<Account[]> {
   const avatarUrls = await storage.get<Record<string, string>>('avatars')
 
   return Object.entries(accounts).map(([name, cookies]) => {
-    const userSessionCookie = cookies.find(({ name }) => name === 'user_session')
     return {
       name,
       cookies,
       active: currentAccount?.value === name,
       avatarUrl: avatarUrls?.[name],
-      expiresAt: userSessionCookie?.expirationDate
-        ? new Date(userSessionCookie.expirationDate * 1000)
-        : undefined,
+      expiresAt: sessionExpiresAt(cookies),
     }
   })
 }
@@ -64,12 +62,7 @@ async function switchTo(accountName: string) {
   const account = await find(accountName)
   const cookies = account?.cookies || []
   for (const cookie of cookies) {
-    const { hostOnly, domain, session, ...rest } = cookie
-    await browser.cookies.set({
-      url: 'https://github.com',
-      domain: hostOnly ? undefined : domain,
-      ...rest,
-    })
+    await browser.cookies.set(toSetDetails(cookie))
   }
 
   if (cookies.length) {
