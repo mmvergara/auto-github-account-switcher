@@ -1,5 +1,6 @@
 import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import accountService from '../../services/account'
 import ruleService, { Rule } from '../../services/rule'
 import RuleItem from './RuleItem'
 import { Notice, PrimaryButton } from './ui'
@@ -7,10 +8,20 @@ import { Notice, PrimaryButton } from './ui'
 export default function AutoSwitchRules() {
   const [rules, setRules] = useState<Rule[]>([])
   const [isAdding, setIsAdding] = useState(false)
+  const [accounts, setAccounts] = useState<string[]>([])
+  const [defaultAccount, setDefaultAccount] = useState('')
 
   useEffect(() => {
     ruleService.getAll().then(setRules)
+    accountService.getAllNames().then(setAccounts)
+    ruleService.getDefaultAccount().then((account) => setDefaultAccount(account ?? ''))
   }, [])
+
+  async function changeDefaultAccount(event: React.ChangeEvent<HTMLSelectElement>) {
+    const account = event.target.value
+    await ruleService.setDefaultAccount(account || undefined)
+    setDefaultAccount(account)
+  }
 
   function startAdding() {
     setIsAdding(true)
@@ -51,6 +62,25 @@ export default function AutoSwitchRules() {
         </a>
         .
       </Notice>
+
+      <label className="mb-4 flex items-center justify-between gap-2 text-sm">
+        <span>
+          <span className="font-medium">Default account</span>
+          <span className="block text-xs text-neutral-500">Used on pages that match no rule</span>
+        </span>
+        <select
+          className="w-36 rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm outline-none focus:border-[#268535] focus:ring-2 focus:ring-[#268535]/30 dark:border-neutral-700 dark:bg-[#0e1119]"
+          value={defaultAccount}
+          onChange={changeDefaultAccount}
+        >
+          <option value="">None</option>
+          {accounts.map((account) => (
+            <option key={account} value={account}>
+              {account}
+            </option>
+          ))}
+        </select>
+      </label>
 
       {(rules.length > 0 || isAdding) && (
         <div className="mb-4 flex flex-col gap-2">

@@ -2,7 +2,9 @@ import type { Cookies } from 'webextension-polyfill'
 import { describe, expect, it } from 'vitest'
 import type { Rule } from '../services/rule'
 import {
+  AUTH_PAGE_PATTERN,
   cookieHeader,
+  DEFAULT_RULE_ID,
   findPageRule,
   findRequestRule,
   requestPattern,
@@ -82,5 +84,45 @@ describe('toDnrRules', () => {
     const { condition } = toDnrRules([work], cookies)[0]
     expect(condition.requestDomains).toEqual(['github.com'])
     expect(condition.excludedRequestDomains).toEqual(['gist.github.com'])
+  })
+})
+
+describe('default account', () => {
+  const cookies = { alice: [cookie('user_session', 'a')], bob: [cookie('user_session', 'b')] }
+
+  it('is used when no rule matches', () => {
+    const rule = findPageRule([work], 'https://github.com/other', 'bob')
+    expect(rule).toMatchObject({ id: DEFAULT_RULE_ID, account: 'bob' })
+  })
+
+  it('loses to any matching rule', () => {
+    expect(findPageRule([work], 'https://github.com/acme', 'bob')).toBe(work)
+    expect(findRequestRule([work], 'https://github.com/x?__account__=alice', 'bob')).toBe(work)
+  })
+
+  it('leaves sign-in and sign-out pages alone', () => {
+    for (const path of ['login', 'logout', 'session', 'sessions/two-factor', 'login?return_to=x']) {
+      expect(findPageRule([], `https://github.com/${path}`, 'bob')).toBeUndefined()
+    }
+    expect(findPageRule([], 'https://github.com/loginfoo', 'bob')).toMatchObject({ account: 'bob' })
+  })
+
+  it('does nothing when unset', () => {
+    expect(findPageRule([work], 'https://github.com/other')).toBeUndefined()
+  })
+
+  it('becomes the lowest-priority DNR rule, below an allow rule for sign-in pages', () => {
+    const rules = toDnrRules([work], cookies, 'bob')
+    const [userRule, fallback, allow] = rules
+    expect(fallback.action.requestHeaders?.[0].value).toBe('user_session=b; __account__=bob')
+    expect(allow.action.type).toBe('allow')
+    expect(allow.condition.regexFilter).toBe(AUTH_PAGE_PATTERN)
+    expect(userRule.priority).toBeGreaterThan(allow.priority!)
+    expect(allow.priority).toBeGreaterThan(fallback.priority!)
+    expect(new Set(rules.map((rule) => rule.id)).size).toBe(rules.length)
+  })
+
+  it('is skipped in DNR when the account has no cookies', () => {
+    expect(toDnrRules([], cookies, 'ghost')).toHaveLength(0)
   })
 })

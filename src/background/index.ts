@@ -41,6 +41,9 @@ async function syncAccounts() {
 
 async function removeAccount(accountName: string) {
   await accountService.remove(accountName)
+  if ((await ruleService.getDefaultAccount()) === accountName) {
+    await ruleService.setDefaultAccount(undefined)
+  }
   await updateDynamicRequestRules()
 }
 
@@ -52,7 +55,11 @@ async function buildCookieValue(accountName: string): Promise<string | null> {
 async function buildAddRules(): Promise<DeclarativeNetRequest.Rule[]> {
   const accounts = await accountService.getAll()
   const cookiesByAccount = Object.fromEntries(accounts.map(({ name, cookies }) => [name, cookies]))
-  return toDnrRules(await ruleService.getAll(), cookiesByAccount)
+  return toDnrRules(
+    await ruleService.getAll(),
+    cookiesByAccount,
+    await ruleService.getDefaultAccount(),
+  )
 }
 
 async function updateDynamicRequestRules() {
@@ -73,17 +80,28 @@ async function updateDynamicRequestRules() {
   console.info('Current dynamic rules:', rules)
 }
 
+async function switchForPage(url: string) {
+  const rules = await ruleService.getAll()
+  const rule = findPageRule(rules, url, await ruleService.getDefaultAccount())
+  if (!rule) {
+    return
+  }
+
+  // Swapping in the account that is already active would only churn its cookies
+  const active = await cookie.get('dotcom_user')
+  if (active?.value === rule.account) {
+    return
+  }
+
+  console.info('onBeforeRequest: found an auto switch rule for url', url, rule)
+  await accountService.switchTo(rule.account)
+}
+
 // Watch the requests, if the main_frame url matches any of the auto switch rules, switch to the account
 function watchAutoSwitchRequests() {
   browser.webRequest.onBeforeRequest.addListener(
     (details) => {
-      ruleService.getAll().then((autoSwitchRules) => {
-        const rule = findPageRule(autoSwitchRules, details.url)
-        if (rule) {
-          console.info('onBeforeRequest: found an auto switch rule for url', details.url, rule)
-          return accountService.switchTo(rule.account)
-        }
-      })
+      switchForPage(details.url)
     },
     {
       urls: ['https://github.com/*'],
@@ -110,6 +128,15 @@ function watchCookies() {
 
     console.info('New dotcom_user cookie', cookie.value)
     await syncAccounts()
+  })
+}
+
+// Keep the request rules in step with rules and the default account edited in the popup
+function watchRuleChanges() {
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && ('rules' in changes || 'defaultAccount' in changes)) {
+      updateDynamicRequestRules()
+    }
   })
 }
 
@@ -147,7 +174,11 @@ function interceptRequests() {
         return { requestHeaders: details.requestHeaders }
       }
 
-      const rule = findRequestRule(await ruleService.getAll(), details.url)
+      const rule = findRequestRule(
+        await ruleService.getAll(),
+        details.url,
+        await ruleService.getDefaultAccount(),
+      )
       if (rule) {
         const cookieValue = await buildCookieValue(rule.account)
         if (cookieValue) {
@@ -175,6 +206,7 @@ async function init() {
 
   watchAutoSwitchRequests()
   watchCookies()
+  watchRuleChanges()
   listenMessage()
 
   if (!browser.declarativeNetRequest) {

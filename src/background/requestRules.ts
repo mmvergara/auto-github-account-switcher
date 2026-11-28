@@ -16,13 +16,45 @@ export function requestPattern(rule: Rule): string {
   return `${rule.urlPattern}|[?&]${ACCOUNT_PARAM}=${rule.account}(&|$)`
 }
 
-// The first matching rule wins
-export function findPageRule(rules: Rule[], url: string): Rule | undefined {
-  return rules.find((rule) => new RegExp(rule.urlPattern).test(url))
+export const DEFAULT_RULE_ID = 0
+
+// Sign-in and sign-out pages are left out of the default account, so signing in to
+// another account isn't undone by switching back to the default
+export const AUTH_PAGE_PATTERN =
+  '^https://github\\.com/(login|logout|session|sessions|signup|join|password_reset)([/?#]|$)'
+
+// The default account behaves as a rule matching every github.com page, checked after all others
+export function defaultRule(account: string): Rule {
+  return { id: DEFAULT_RULE_ID, urlPattern: '^https://github\\.com/', account }
 }
 
-export function findRequestRule(rules: Rule[], url: string): Rule | undefined {
-  return rules.find((rule) => new RegExp(requestPattern(rule)).test(url))
+function fallbackRule(url: string, defaultAccount?: string): Rule | undefined {
+  if (!defaultAccount || new RegExp(AUTH_PAGE_PATTERN).test(url)) {
+    return undefined
+  }
+  return defaultRule(defaultAccount)
+}
+
+// The first matching rule wins
+export function findPageRule(
+  rules: Rule[],
+  url: string,
+  defaultAccount?: string,
+): Rule | undefined {
+  return (
+    rules.find((rule) => new RegExp(rule.urlPattern).test(url)) ?? fallbackRule(url, defaultAccount)
+  )
+}
+
+export function findRequestRule(
+  rules: Rule[],
+  url: string,
+  defaultAccount?: string,
+): Rule | undefined {
+  return (
+    rules.find((rule) => new RegExp(requestPattern(rule)).test(url)) ??
+    fallbackRule(url, defaultAccount)
+  )
 }
 
 export function cookieHeader(cookies: Cookies.Cookie[], account: string): string | null {
@@ -36,35 +68,70 @@ export function cookieHeader(cookies: Cookies.Cookie[], account: string): string
     .join('; ')
 }
 
+function dnrCondition(regexFilter: string): DeclarativeNetRequest.RuleConditionType {
+  return {
+    regexFilter,
+    // requestDomains also matches subdomains, so exclude gist explicitly
+    requestDomains: ['github.com'],
+    excludedRequestDomains: ['gist.github.com'],
+    resourceTypes: RESOURCE_TYPES,
+  }
+}
+
+function setCookieRule(
+  id: number,
+  priority: number,
+  rule: Rule,
+  cookiesByAccount: Record<string, Cookies.Cookie[]>,
+): DeclarativeNetRequest.Rule | undefined {
+  const value = cookieHeader(cookiesByAccount[rule.account] ?? [], rule.account)
+  if (!value) {
+    return undefined
+  }
+
+  return {
+    id,
+    priority,
+    action: {
+      type: 'modifyHeaders',
+      requestHeaders: [{ header: 'Cookie', operation: 'set', value }],
+    },
+    condition: dnrCondition(requestPattern(rule)),
+  }
+}
+
 // Earlier rules get a higher priority so the first matching rule wins, as in the list.
+// The default account sits below every rule, with sign-in pages allowed through above it.
 // Rules whose account has no saved cookies are skipped.
 export function toDnrRules(
   rules: Rule[],
   cookiesByAccount: Record<string, Cookies.Cookie[]>,
+  defaultAccount?: string,
 ): DeclarativeNetRequest.Rule[] {
   const dnrRules: DeclarativeNetRequest.Rule[] = []
 
   for (const [index, rule] of rules.entries()) {
-    const value = cookieHeader(cookiesByAccount[rule.account] ?? [], rule.account)
-    if (!value) {
-      continue
+    const dnrRule = setCookieRule(index + 1, rules.length - index + 2, rule, cookiesByAccount)
+    if (dnrRule) {
+      dnrRules.push(dnrRule)
     }
+  }
 
-    dnrRules.push({
-      id: index + 1,
-      priority: rules.length - index,
-      action: {
-        type: 'modifyHeaders',
-        requestHeaders: [{ header: 'Cookie', operation: 'set', value }],
-      },
-      condition: {
-        regexFilter: requestPattern(rule),
-        // requestDomains also matches subdomains, so exclude gist explicitly
-        requestDomains: ['github.com'],
-        excludedRequestDomains: ['gist.github.com'],
-        resourceTypes: RESOURCE_TYPES,
-      },
-    })
+  if (defaultAccount) {
+    const dnrRule = setCookieRule(
+      rules.length + 1,
+      1,
+      defaultRule(defaultAccount),
+      cookiesByAccount,
+    )
+    if (dnrRule) {
+      dnrRules.push(dnrRule, {
+        id: rules.length + 2,
+        priority: 2,
+        action: { type: 'allow' },
+        condition: dnrCondition(AUTH_PAGE_PATTERN),
+      })
+    }
   }
 
   return dnrRules

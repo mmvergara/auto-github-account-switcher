@@ -65,7 +65,7 @@ Say your company's organizations look like `github.com/acme-*` and your work use
 | `/.+?_acme` | Any user page ending in `_acme` |
 | `/acme-.+?\|/.+?_acme` | Both of the above in one rule |
 
-Pages that match no rule keep whichever account you're currently using.
+Pages that match no rule keep whichever account you're currently using, unless you pick a **Default account** at the top of the tab. With a default set, every page that matches no rule switches to it (sign-in pages excepted), so `github.com/acme-*` uses your work account and everything else uses your personal one.
 
 ## How it works
 
