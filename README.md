@@ -18,6 +18,8 @@ Keep work and personal GitHub accounts apart, and let each URL pick the right on
 ![Brave](https://img.shields.io/badge/Brave-supported-FB542B?logo=brave&logoColor=white)
 ![Firefox](https://img.shields.io/badge/Firefox-supported-FF7139?logo=firefoxbrowser&logoColor=white)
 
+<a href="https://mmvergara.github.io/auto-github-account-switcher/"><img src="./site/assets/og.png" width="840" alt="Auto GitHub Account Switcher popup showing auto switch rules, a default account and the URL tester" /></a>
+
 [Install](#install) · [Features](#features) · [Auto switch rules](#auto-switch-rules) · [FAQ](#faq)
 
 </div>
@@ -39,6 +41,21 @@ GitHub signs you in to one account per browser. If you have a personal account a
 - **Account avatars** in the popup, in rule pickers and as the toolbar icon, so you always know who you're signed in as.
 - **Private by design**: account data stays in your browser's local extension storage. Nothing is collected or sent anywhere.
 - **Chrome, Edge, Brave and Firefox** from one codebase (Manifest V3).
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./site/assets/accounts.webp" alt="Accounts tab listing three saved GitHub accounts, one marked active" />
+      <br /><b>Switch in one click</b>
+    </td>
+    <td align="center" width="50%">
+      <img src="./site/assets/rules.webp" alt="Auto switch rules tab with a default account, two rules and the URL tester" />
+      <br /><b>Auto switch by URL</b>
+    </td>
+  </tr>
+</table>
 
 ## Install
 
