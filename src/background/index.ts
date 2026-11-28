@@ -1,6 +1,6 @@
 import browser, { DeclarativeNetRequest, WebRequest } from 'webextension-polyfill'
 import accountService from '../services/account'
-import { setBadgeText } from '../services/badge'
+import { showAccount, showSignedOut } from '../services/badge'
 import cookie from '../services/cookie'
 import ruleService from '../services/rule'
 import { RequestMessage, Response } from '../types'
@@ -36,7 +36,7 @@ async function syncAccounts() {
     accountService.saveAvatar(account, res.url)
   }
 
-  await setBadgeText(account.slice(0, 2))
+  await showAccount(account)
 }
 
 async function removeAccount(accountName: string) {
@@ -103,7 +103,7 @@ function watchCookies() {
     if (removed) {
       if (cookie.name === 'dotcom_user') {
         console.info('dotcom_user cookie removed')
-        await setBadgeText('...')
+        await showSignedOut()
       }
       return
     }

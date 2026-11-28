@@ -1,5 +1,5 @@
 import browser, { Cookies } from 'webextension-polyfill'
-import { setBadgeText } from './badge'
+import { showAccount, showSignedOut } from './badge'
 import cookie from './cookie'
 import { sessionExpiresAt, toSetDetails } from './cookieSnapshot'
 import storage from './storage'
@@ -66,9 +66,9 @@ async function switchTo(accountName: string) {
   }
 
   if (cookies.length) {
-    setBadgeText(accountName.slice(0, 2))
+    showAccount(accountName)
   } else {
-    setBadgeText('...')
+    showSignedOut()
   }
 }
 
