@@ -1,10 +1,13 @@
 import { Check, Pencil, X } from 'lucide-react'
 import { useState } from 'react'
+import type { Account } from '../../services/account'
 import { Rule } from '../../services/rule'
 import { validateAccount, validateUrlPattern } from '../validation'
+import AccountSelect from './AccountSelect'
 import { IconButton } from './ui'
 
 type Props = {
+  accounts: Account[]
   initialValue?: Rule
   mode?: 'view' | 'edit'
   onDone: (rule: Rule) => void
@@ -12,7 +15,7 @@ type Props = {
 }
 
 export default function RuleItem(props: Props) {
-  const { initialValue, mode, onDone, onDelete } = props
+  const { accounts, initialValue, mode, onDone, onDelete } = props
   const [rule, setRule] = useState<Rule>(
     initialValue ?? { id: Date.now(), urlPattern: '', account: '' },
   )
@@ -54,8 +57,7 @@ export default function RuleItem(props: Props) {
     setRule({ ...rule, urlPattern: value })
   }
 
-  function handleAccountChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const value = event.target.value
+  function handleAccountChange(value: string) {
     const { message } = validateAccount(value)
     setAccountValidation(message)
     setRule({ ...rule, account: value })
@@ -72,9 +74,10 @@ export default function RuleItem(props: Props) {
         autoFocus={isEditing}
         disabled={!isEditing}
       />
-      <Field
-        className="w-36 shrink-0"
-        placeholder="GitHub account"
+      <AccountSelect
+        className="w-44 shrink-0"
+        accounts={accounts}
+        placeholder="Account"
         error={accountValidation}
         value={rule.account}
         onChange={handleAccountChange}
