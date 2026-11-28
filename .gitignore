@@ -23,3 +23,5 @@
 
 # secrets
 secrets.*.js
+docs
+GLOSSARY.md

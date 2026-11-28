@@ -1,4 +1,4 @@
-import browser, { DeclarativeNetRequest } from 'webextension-polyfill'
+import browser, { DeclarativeNetRequest, WebRequest } from 'webextension-polyfill'
 import accountService from '../services/account'
 import { setBadgeText } from '../services/badge'
 import cookie from '../services/cookie'
@@ -84,6 +84,9 @@ async function buildAddRules(): Promise<DeclarativeNetRequest.Rule[]> {
       },
       condition: {
         regexFilter: `${rule.urlPattern}|__account__=${rule.account}`,
+        // requestDomains also matches subdomains, so exclude gist explicitly
+        requestDomains: ['github.com'],
+        excludedRequestDomains: ['gist.github.com'],
         resourceTypes: RESOURCE_TYPES,
       },
     })
@@ -167,16 +170,14 @@ function handleMessage(message: RequestMessage) {
 }
 
 function listenMessage() {
-  browser.runtime.onMessage.addListener(
-    async (request: RequestMessage, _sender): Promise<Response<unknown>> => {
-      try {
-        const data = await handleMessage(request)
-        return { success: true, data }
-      } catch (error: unknown) {
-        return { success: false, error: error as Error }
-      }
-    },
-  )
+  browser.runtime.onMessage.addListener(async (request: unknown): Promise<Response<unknown>> => {
+    try {
+      const data = await handleMessage(request as RequestMessage)
+      return { success: true, data }
+    } catch (error: unknown) {
+      return { success: false, error: error as Error }
+    }
+  })
 }
 
 function interceptRequests() {
@@ -207,7 +208,7 @@ function interceptRequests() {
     },
     {
       urls: ['https://github.com/*'],
-      types: RESOURCE_TYPES,
+      types: RESOURCE_TYPES as WebRequest.ResourceType[],
     },
     ['blocking', 'requestHeaders'],
   )
@@ -223,11 +224,6 @@ async function init() {
   if (!browser.declarativeNetRequest) {
     interceptRequests()
   }
-
-  /*
-  chrome.declarativeNetRequest.onRuleMatchedDebug.addListener((info) => {
-    console.info('onRuleMatchedDebug', info)
-  })*/
 }
 
 init()

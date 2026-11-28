@@ -4,7 +4,7 @@ import packageJson from './package.json'
 const { description, version } = packageJson
 
 export default defineManifest({
-  name: 'GitHub Account Switcher',
+  name: 'Auto GitHub Account Switcher',
   description,
   version,
   manifest_version: 3,
@@ -24,7 +24,7 @@ export default defineManifest({
   },
   content_scripts: [
     {
-      matches: ['https://*.github.com/*'],
+      matches: ['https://github.com/*'],
       run_at: 'document_start',
       js: ['src/content/index.ts'],
     },

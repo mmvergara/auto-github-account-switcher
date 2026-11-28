@@ -15,7 +15,8 @@ export function isGitHubUrl(url: string | undefined) {
     return false
   }
 
-  return /^https:\/\/(.+?\.)?github\.com/.test(url)
+  // Only github.com itself; subdomains like gist.github.com keep their own sessions
+  return /^https:\/\/github\.com(\/|$)/.test(url)
 }
 
 export function isNormalGitHubUrl(url: string | undefined, rules: Rule[]) {

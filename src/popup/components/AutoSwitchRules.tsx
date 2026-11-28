@@ -1,8 +1,8 @@
-import { AddCircle } from '@mui/icons-material'
-import { Alert, Box, Button, Link } from '@mui/material'
+import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import ruleService, { Rule } from '../../services/rule'
 import RuleItem from './RuleItem'
+import { Notice, PrimaryButton } from './ui'
 
 export default function AutoSwitchRules() {
   const [rules, setRules] = useState<Rule[]>([])
@@ -37,44 +37,34 @@ export default function AutoSwitchRules() {
   }
 
   return (
-    <Box>
-      <Alert severity="info" sx={{ mb: 2 }}>
+    <div>
+      <Notice>
         When the request URL path matches the regular expression, the account will be switched to
         the specified account automatically,{' '}
-        <Link
-          href="https://github.com/yuezk/github-account-switcher#auto-switching"
+        <a
+          href="https://github.com/mmvergara/auto-github-account-switcher#auto-switch-rules"
           target="_blank"
+          rel="noreferrer"
+          className="font-medium underline underline-offset-2"
         >
           see help
-        </Link>
+        </a>
         .
-      </Alert>
+      </Notice>
 
-      <Box
-        display="flex"
-        flexDirection="column"
-        gap={1}
-        sx={{
-          '& > :last-child': {
-            mb: 2,
-          },
-        }}
-      >
-        {rules.map((rule) => (
-          <RuleItem key={rule.id} initialValue={rule} onDone={updateRule} onDelete={removeRule} />
-        ))}
-        {isAdding && <RuleItem mode="edit" onDone={addRule} onDelete={stopAdding} />}
-      </Box>
+      {(rules.length > 0 || isAdding) && (
+        <div className="mb-4 flex flex-col gap-2">
+          {rules.map((rule) => (
+            <RuleItem key={rule.id} initialValue={rule} onDone={updateRule} onDelete={removeRule} />
+          ))}
+          {isAdding && <RuleItem mode="edit" onDone={addRule} onDelete={stopAdding} />}
+        </div>
+      )}
 
-      <Button
-        variant="contained"
-        startIcon={<AddCircle />}
-        onClick={startAdding}
-        disabled={isAdding}
-        sx={{ textTransform: 'none' }}
-      >
+      <PrimaryButton onClick={startAdding} disabled={isAdding}>
+        <Plus className="size-4" />
         Add a Rule
-      </Button>
-    </Box>
+      </PrimaryButton>
+    </div>
   )
 }

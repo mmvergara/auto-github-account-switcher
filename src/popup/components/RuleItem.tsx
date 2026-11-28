@@ -1,13 +1,13 @@
-import { Close, Done, Edit } from '@mui/icons-material'
-import { Box, IconButton, TextField, Tooltip } from '@mui/material'
+import { Check, Pencil, X } from 'lucide-react'
 import { useState } from 'react'
 import { Rule } from '../../services/rule'
+import { IconButton } from './ui'
 
 function isValidRegex(regex: string) {
   try {
     new RegExp(regex)
     return true
-  } catch (error) {
+  } catch {
     return false
   }
 }
@@ -114,55 +114,57 @@ export default function RuleItem(props: Props) {
   }
 
   return (
-    <Box display="flex" gap={2} alignItems="flex-start">
-      <Box flex="1">
-        <TextField
-          size="medium"
-          variant="standard"
-          fullWidth
-          placeholder="regular expression, e.g., /prefix-.+"
-          error={!!urlPatternValidation}
-          helperText={urlPatternValidation}
-          value={rule.urlPattern}
-          onChange={handleUrlPatternChange}
-          autoFocus={isEditing}
-          disabled={!isEditing}
-        />
-      </Box>
-      <Box width={150} flexShrink={0}>
-        <TextField
-          size="medium"
-          variant="standard"
-          fullWidth
-          placeholder="GitHub account"
-          error={!!accountValidation}
-          helperText={accountValidation}
-          value={rule.account}
-          onChange={handleAccountChange}
-          disabled={!isEditing}
-        />
-      </Box>
-      <Box display="flex" flexShrink={0}>
-        {!isEditing && (
-          <Tooltip title="Edit">
-            <IconButton size="small" color="primary" onClick={handleEdit}>
-              <Edit />
-            </IconButton>
-          </Tooltip>
-        )}
-        {isEditing && (
-          <Tooltip title="Done">
-            <IconButton size="small" color="primary" onClick={handleDone}>
-              <Done />
-            </IconButton>
-          </Tooltip>
-        )}
-        <Tooltip title="Delete">
-          <IconButton size="small" color="warning" onClick={handleDelete}>
-            <Close />
+    <div className="flex items-start gap-2 rounded-lg border border-neutral-200 p-2 dark:border-neutral-800">
+      <Field
+        className="flex-1"
+        placeholder="regular expression, e.g., /prefix-.+"
+        error={urlPatternValidation}
+        value={rule.urlPattern}
+        onChange={handleUrlPatternChange}
+        autoFocus={isEditing}
+        disabled={!isEditing}
+      />
+      <Field
+        className="w-36 shrink-0"
+        placeholder="GitHub account"
+        error={accountValidation}
+        value={rule.account}
+        onChange={handleAccountChange}
+        disabled={!isEditing}
+      />
+      <div className="flex shrink-0 pt-0.5">
+        {isEditing ? (
+          <IconButton title="Done" onClick={handleDone}>
+            <Check className="size-4" />
           </IconButton>
-        </Tooltip>
-      </Box>
-    </Box>
+        ) : (
+          <IconButton title="Edit" onClick={handleEdit}>
+            <Pencil className="size-4" />
+          </IconButton>
+        )}
+        <IconButton tone="danger" title="Delete" onClick={handleDelete}>
+          <X className="size-4" />
+        </IconButton>
+      </div>
+    </div>
+  )
+}
+
+type FieldProps = React.InputHTMLAttributes<HTMLInputElement> & { error?: string }
+
+function Field({ className = '', error, ...props }: FieldProps) {
+  return (
+    <div className={className}>
+      <input
+        type="text"
+        className={`w-full rounded-md border bg-white px-2.5 py-1.5 font-mono text-sm outline-none transition-colors placeholder:font-sans placeholder:text-neutral-400 focus:ring-2 disabled:border-transparent disabled:bg-transparent dark:bg-neutral-900 dark:disabled:bg-transparent ${
+          error
+            ? 'border-red-400 focus:ring-red-500/30'
+            : 'border-neutral-300 focus:border-blue-500 focus:ring-blue-500/30 dark:border-neutral-700'
+        }`}
+        {...props}
+      />
+      {error && <p className="mt-1 text-xs text-red-600 dark:text-red-400">{error}</p>}
+    </div>
   )
 }
