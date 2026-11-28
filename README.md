@@ -18,7 +18,7 @@ Keep work and personal GitHub accounts apart, and let each URL pick the right on
 ![Brave](https://img.shields.io/badge/Brave-supported-FB542B?logo=brave&logoColor=white)
 ![Firefox](https://img.shields.io/badge/Firefox-supported-FF7139?logo=firefoxbrowser&logoColor=white)
 
-[Install](#install) · [Features](#features) · [Auto switch rules](#auto-switch-rules) · [FAQ](#faq) · [Contributing](#contributing)
+[Install](#install) · [Features](#features) · [Auto switch rules](#auto-switch-rules) · [FAQ](#faq)
 
 </div>
 
@@ -158,18 +158,8 @@ pnpm install
 - **Chrome:** load `dist/` with [Load unpacked](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked).
 - **Firefox:** there's no live reload. Run `pnpm build`, then load `dist_firefox/` as a [temporary add-on](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/) and reload it after each change.
 
-## Contributing
-
-Issues and pull requests are welcome.
-
-- Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:` ...). Releases and the changelog are generated from them.
-- Run the type check, lint and tests before opening a pull request. CI runs them too.
-- Don't bump the version by hand.
-
-## Credits
+## Credits and license
 
 Originally created by [Kevin Yue (yuezk)](https://github.com/yuezk) as [github-account-switcher](https://github.com/yuezk/github-account-switcher).
 
-## License
-
-[MIT](./LICENSE)
+Released under the [MIT License](./LICENSE).
