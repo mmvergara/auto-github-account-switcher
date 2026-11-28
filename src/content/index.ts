@@ -6,9 +6,12 @@ import {
   GetAccountsResponse,
   GetAutoSwitchRulesMessage,
   GetAutoSwitchRulesResponse,
+  SwitchForPageMessage,
+  SwitchForPageResponse,
 } from '../types'
 import './index.css'
 // Script that will be injected in the main page
+import { LOCATION_CHANGE_EVENT } from './accountTag'
 import { createElement } from './createElement'
 import injectedScript from './injected?script&module'
 import {
@@ -129,9 +132,35 @@ function watchDom() {
   })
 }
 
+// A page reached without a full load still has to follow the auto-switch rules.
+// When the account changes, reload so the page is fetched with the new account.
+function watchLocation() {
+  let lastUrl = window.location.href
+
+  async function onLocationChange() {
+    const url = window.location.href
+    if (url === lastUrl) {
+      return
+    }
+    lastUrl = url
+
+    const res: SwitchForPageResponse = await browser.runtime.sendMessage({
+      type: 'switchForPage',
+      url,
+    } as SwitchForPageMessage)
+    if (res?.success && res.data) {
+      window.location.reload()
+    }
+  }
+
+  window.addEventListener(LOCATION_CHANGE_EVENT, onLocationChange)
+  window.addEventListener('popstate', onLocationChange)
+}
+
 async function init() {
   injectScript()
   ready(watchDom)
+  watchLocation()
 
   document.addEventListener('click', (event) => {
     const target = event.target as HTMLElement

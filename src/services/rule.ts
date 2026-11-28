@@ -29,8 +29,18 @@ async function remove(id: number) {
   })
 }
 
+async function getDefaultAccount(): Promise<string | undefined> {
+  return (await storage.get<string>('defaultAccount')) || undefined
+}
+
+async function setDefaultAccount(account?: string) {
+  await storage.set('defaultAccount', account ?? '')
+}
+
 export default {
   getAll,
+  getDefaultAccount,
+  setDefaultAccount,
   add,
   update,
   remove,

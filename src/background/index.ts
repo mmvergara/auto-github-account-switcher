@@ -41,6 +41,9 @@ async function syncAccounts() {
 
 async function removeAccount(accountName: string) {
   await accountService.remove(accountName)
+  if ((await ruleService.getDefaultAccount()) === accountName) {
+    await ruleService.setDefaultAccount(undefined)
+  }
   await updateDynamicRequestRules()
 }
 
@@ -52,10 +55,25 @@ async function buildCookieValue(accountName: string): Promise<string | null> {
 async function buildAddRules(): Promise<DeclarativeNetRequest.Rule[]> {
   const accounts = await accountService.getAll()
   const cookiesByAccount = Object.fromEntries(accounts.map(({ name, cookies }) => [name, cookies]))
-  return toDnrRules(await ruleService.getAll(), cookiesByAccount)
+  return toDnrRules(
+    await ruleService.getAll(),
+    cookiesByAccount,
+    await ruleService.getDefaultAccount(),
+  )
 }
 
-async function updateDynamicRequestRules() {
+// Runs one task at a time in call order. A failed task is logged and the queue moves on.
+function serialize<A extends unknown[], R>(task: (...args: A) => Promise<R>) {
+  let queue: Promise<unknown> = Promise.resolve()
+  return (...args: A): Promise<R> => {
+    const run = queue.then(() => task(...args))
+    queue = run.catch((error) => console.error(error))
+    return run
+  }
+}
+
+// Serialized so overlapping refreshes don't remove and add the same rule ids at once
+const updateDynamicRequestRules = serialize(async () => {
   if (!browser.declarativeNetRequest) {
     return
   }
@@ -71,19 +89,33 @@ async function updateDynamicRequestRules() {
 
   const rules = await browser.declarativeNetRequest.getDynamicRules()
   console.info('Current dynamic rules:', rules)
-}
+})
+
+// Returns whether the account was switched. Serialized so switches never interleave their
+// cookie writes, and the last requested page decides the account.
+const switchForPage = serialize(async (url: string): Promise<boolean> => {
+  const rules = await ruleService.getAll()
+  const rule = findPageRule(rules, url, await ruleService.getDefaultAccount())
+  if (!rule) {
+    return false
+  }
+
+  // Swapping in the account that is already active would only churn its cookies
+  const active = await cookie.get('dotcom_user')
+  if (active?.value === rule.account) {
+    return false
+  }
+
+  console.info('found an auto switch rule for url', url, rule)
+  await accountService.switchTo(rule.account)
+  return true
+})
 
 // Watch the requests, if the main_frame url matches any of the auto switch rules, switch to the account
 function watchAutoSwitchRequests() {
   browser.webRequest.onBeforeRequest.addListener(
     (details) => {
-      ruleService.getAll().then((autoSwitchRules) => {
-        const rule = findPageRule(autoSwitchRules, details.url)
-        if (rule) {
-          console.info('onBeforeRequest: found an auto switch rule for url', details.url, rule)
-          return accountService.switchTo(rule.account)
-        }
-      })
+      switchForPage(details.url).catch(() => {})
     },
     {
       urls: ['https://github.com/*'],
@@ -113,6 +145,15 @@ function watchCookies() {
   })
 }
 
+// Keep the request rules in step with rules and the default account edited in the popup
+function watchRuleChanges() {
+  browser.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && ('rules' in changes || 'defaultAccount' in changes)) {
+      updateDynamicRequestRules().catch(() => {})
+    }
+  })
+}
+
 function handleMessage(message: RequestMessage) {
   const { type } = message
   switch (type) {
@@ -126,6 +167,8 @@ function handleMessage(message: RequestMessage) {
       return cookie.clear()
     case 'getAutoSwitchRules':
       return ruleService.getAll()
+    case 'switchForPage':
+      return switchForPage(message.url)
   }
 }
 
@@ -147,7 +190,11 @@ function interceptRequests() {
         return { requestHeaders: details.requestHeaders }
       }
 
-      const rule = findRequestRule(await ruleService.getAll(), details.url)
+      const rule = findRequestRule(
+        await ruleService.getAll(),
+        details.url,
+        await ruleService.getDefaultAccount(),
+      )
       if (rule) {
         const cookieValue = await buildCookieValue(rule.account)
         if (cookieValue) {
@@ -175,6 +222,7 @@ async function init() {
 
   watchAutoSwitchRequests()
   watchCookies()
+  watchRuleChanges()
   listenMessage()
 
   if (!browser.declarativeNetRequest) {

@@ -1,4 +1,4 @@
-import { ACCOUNT_PARAM, stripAccountParam, tagUrl } from './accountTag'
+import { ACCOUNT_PARAM, LOCATION_CHANGE_EVENT, stripAccountParam, tagUrl } from './accountTag'
 
 type FetchFn = typeof fetch
 
@@ -39,9 +39,22 @@ function patchFetch() {
   window.fetch = patchedFetch
 }
 
+// GitHub changes pages through the History API without a full load, so the content
+// script is told about each URL change to apply the auto-switch rules
+function patchHistory() {
+  for (const method of ['pushState', 'replaceState'] as const) {
+    const original = history[method].bind(history)
+    history[method] = (...args: Parameters<History['pushState']>) => {
+      original(...args)
+      window.dispatchEvent(new Event(LOCATION_CHANGE_EVENT))
+    }
+  }
+}
+
 function init() {
   patchRequest()
   patchFetch()
+  patchHistory()
 }
 
 init()
