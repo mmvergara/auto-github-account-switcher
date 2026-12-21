@@ -1,6 +1,6 @@
 {
   "name": "auto-github-account-switcher",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": "mmvergara",
   "description": "Switch between multiple GitHub accounts in one click, and automatically use the right account based on URL rules.",
   "type": "module",
