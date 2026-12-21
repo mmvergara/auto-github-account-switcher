@@ -61,8 +61,13 @@ async function switchTo(accountName: string) {
 
   const account = await find(accountName)
   const cookies = account?.cookies || []
-  for (const cookie of cookies) {
-    await browser.cookies.set(toSetDetails(cookie))
+  // Write dotcom_user last so cookies.onChanged only fires once all session cookies are in place
+  const ordered = [
+    ...cookies.filter(({ name }) => name !== 'dotcom_user'),
+    ...cookies.filter(({ name }) => name === 'dotcom_user'),
+  ]
+  for (const c of ordered) {
+    await browser.cookies.set(toSetDetails(c))
   }
 
   if (cookies.length) {

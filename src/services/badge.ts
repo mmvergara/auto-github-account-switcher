@@ -19,7 +19,7 @@ async function setBadgeText(text: string) {
 }
 
 async function loadBitmap(url: string): Promise<ImageBitmap> {
-  const res = await fetch(url)
+  const res = await fetch(url, { credentials: 'omit' })
   if (!res.ok) {
     throw new Error(`Failed to load ${url}: ${res.status}`)
   }

@@ -1,6 +1,6 @@
 import type { Cookies } from 'webextension-polyfill'
 import { describe, expect, it } from 'vitest'
-import { sessionExpiresAt, toSetDetails } from './cookieSnapshot'
+import { sessionBelongsToOtherAccount, sessionExpiresAt, toSetDetails } from './cookieSnapshot'
 
 const base = {
   name: 'user_session',
@@ -47,5 +47,22 @@ describe('sessionExpiresAt', () => {
   it('is undefined without a user_session cookie or expiry', () => {
     expect(sessionExpiresAt([])).toBeUndefined()
     expect(sessionExpiresAt([base])).toBeUndefined()
+  })
+})
+
+describe('sessionBelongsToOtherAccount', () => {
+  const saved = [
+    { name: 'alice', cookies: [{ ...base, value: 'tok-alice' }] },
+    { name: 'bob', cookies: [{ ...base, value: 'tok-bob' }] },
+  ]
+
+  it('returns true when another account owns the same user_session value', () => {
+    expect(sessionBelongsToOtherAccount('alice', 'tok-bob', saved)).toBe(true)
+  })
+
+  it('returns false for the account that owns the session or for a brand-new session', () => {
+    expect(sessionBelongsToOtherAccount('alice', 'tok-alice', saved)).toBe(false)
+    expect(sessionBelongsToOtherAccount('alice', 'tok-new', saved)).toBe(false)
+    expect(sessionBelongsToOtherAccount('carol', 'tok-new', saved)).toBe(false)
   })
 })

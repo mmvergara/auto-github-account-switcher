@@ -2,6 +2,7 @@ import browser, { DeclarativeNetRequest, WebRequest } from 'webextension-polyfil
 import accountService from '../services/account'
 import { showAccount, showSignedOut } from '../services/badge'
 import cookie from '../services/cookie'
+import { sessionBelongsToOtherAccount } from '../services/cookieSnapshot'
 import ruleService from '../services/rule'
 import { RequestMessage, Response } from '../types'
 import {
@@ -25,15 +26,24 @@ async function syncAccounts() {
     return
   }
 
+  const existingAccounts = await accountService.getAll()
+  if (sessionBelongsToOtherAccount(account, sessionCookie.value, existingAccounts)) {
+    return
+  }
+
   await accountService.upsert(account, await cookie.getAll())
   const accounts = await accountService.getAll()
   console.info('synced accounts', accounts)
 
   await updateDynamicRequestRules()
 
-  const res = await fetch(`https://github.com/${account}.png?size=100`)
-  if (res.status === 200) {
-    accountService.saveAvatar(account, res.url)
+  try {
+    const res = await fetch(`https://github.com/${account}.png?size=100`, { credentials: 'omit' })
+    if (res.status === 200) {
+      await accountService.saveAvatar(account, res.url)
+    }
+  } catch (error) {
+    console.warn('Failed to fetch avatar', error)
   }
 
   await showAccount(account)
@@ -126,17 +136,18 @@ function watchAutoSwitchRequests() {
 
 function watchCookies() {
   browser.cookies.onChanged.addListener(async (changeInfo) => {
-    const { cookie, removed } = changeInfo
+    const { cookie, removed, cause } = changeInfo
     // Ignore other cookies
     if (cookie.name !== 'dotcom_user') {
       return
     }
 
     if (removed) {
-      if (cookie.name === 'dotcom_user') {
-        console.info('dotcom_user cookie removed')
-        await showSignedOut()
+      if (cause === 'overwrite') {
+        return
       }
+      console.info('dotcom_user cookie removed')
+      await showSignedOut()
       return
     }
 
@@ -217,9 +228,7 @@ function interceptRequests() {
   )
 }
 
-async function init() {
-  await syncAccounts()
-
+function init() {
   watchAutoSwitchRequests()
   watchCookies()
   watchRuleChanges()
@@ -228,6 +237,10 @@ async function init() {
   if (!browser.declarativeNetRequest) {
     interceptRequests()
   }
+
+  syncAccounts().catch((error) => {
+    console.error('Failed to sync accounts on startup', error)
+  })
 }
 
 init()
